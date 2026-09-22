@@ -35,7 +35,7 @@ demand_response_model = demand_ns.model('DemandResponse', {
     'title': fields.String,
     'description': fields.String,
     'address': fields.Nested(address_model),
-    'resident': fields.String,
+    'resident': fields.Integer,
     'status': fields.String,
     'type': fields.String,
     'created_at': fields.String,

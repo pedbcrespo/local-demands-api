@@ -31,7 +31,7 @@ class Demand(db.Model):
             'title': self.title,
             'description': self.description,
             'address': self.address.to_dict() if self.address else None,
-            'resident': self.resident.full_name if self.resident else None,
+            'resident': self.resident_id,
             'status': self.status.value,
             'type': self.type.value,
             'created_at': self.created_at.isoformat()

@@ -9,6 +9,10 @@ class ResidentService:
         self.resident_repository = resident_repository
         self.demand_repository = demand_repository
 
+    def get_by_id(self, id: int) -> dict | None:
+        resident = self.resident_repository.get(id)
+        return resident.to_dict() if resident else None
+
     def get_by_cpf(self, cpf: str) -> dict | None:
         resident = self.resident_repository.get_by_cpf(cpf)
         return resident.to_dict() if resident else None

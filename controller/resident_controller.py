@@ -40,14 +40,14 @@ message_model = resident_ns.model('Message', {
 })
 
 
-@resident_ns.route('/<cpf>')
-@resident_ns.param('cpf', 'CPF do morador (somente números)')
+@resident_ns.route('/<id>')
+@resident_ns.param('id', 'ID do morador')
 class ResidentGet(Resource):
     @resident_ns.marshal_with(resident_response_model, code=200)
     @resident_ns.response(404, 'Morador não encontrado', error_model)
-    def get(self, cpf: str):
-        """Busca um morador pelo CPF"""
-        resident = service.get_by_cpf(cpf)
+    def get(self, id: int):
+        """Busca um morador pelo ID"""
+        resident = service.get_by_id(id)
         if not resident:
             resident_ns.abort(404, 'Resident not found')
         return resident
