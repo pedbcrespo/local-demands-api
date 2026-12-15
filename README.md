@@ -39,6 +39,45 @@ Os moradores podem postar demandas em endereços distintos ao da onde moram.
 
 Após rodar o projeto, ao acessar ```http://127.0.0.1:5000``` um redirect envia para a pagina do Swagger
 
+## Como rodar com Docker
+
+### Pré-requisitos
+
+* Docker instalado e em execução
+
+### Construir e executar
+
+Na raiz do projeto, execute:
+
+```bash
+docker build -t local-demands-api .
+docker run --name local-demands-api -p 5000:5000 -v local-demands-data:/app/instance local-demands-api
+```
+
+Depois, acesse:
+
+* API: `http://localhost:5000`
+* Swagger: `http://localhost:5000/local-demands/docs`
+
+O volume `local-demands-data` mantém o banco SQLite entre reinicializações. Para parar o container:
+
+```bash
+docker stop local-demands-api
+```
+
+Para iniciar novamente:
+
+```bash
+docker start local-demands-api
+```
+
+Se precisar recriar o container, use o mesmo volume:
+
+```bash
+docker rm local-demands-api
+docker run --name local-demands-api -p 5000:5000 -v local-demands-data:/app/instance local-demands-api
+```
+
 ## Organização do projeto
 A API esta organizada num modelo semelhante ao utilizado em projetos Spring Boot, ou seja, as implementações estao separadas por pastas sendo elas:
 *	`config` => pasta voltada a configurações como o banco de dados em uso, assim como estabelecimento de constantes 
