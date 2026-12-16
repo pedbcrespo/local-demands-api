@@ -14,44 +14,18 @@ class ManagerService:
         manager = self.manager_repository.get(manager_id)
         return manager.to_dict() if manager else None
 
-    def create(self, resident_data: ResidentRequest) -> dict:
-        resident = Resident(
-            full_name=resident_data.full_name,
-            phone=resident_data.phone,
-            address_id=resident_data.address_id
-        )
-        resident = self.resident_repository.create(resident)
-        
-        manager = Manager(resident_id=resident.id)
-        created_manager = self.manager_repository.create(manager)
-        return created_manager.to_dict()
-
-    def update(self, manager_id: int, data: ResidentRequest) -> dict | None:
-        manager = self.manager_repository.get(manager_id)
-        if not manager:
-            return None
-        
-        resident = self.resident_repository.get(manager.resident_id)
+    def start_management(self, resident_id: int) -> dict | None:
+        resident = self.resident_repository.get(resident_id)
         if not resident:
             return None
         
-        for key, value in vars(data).items():
-            if key == 'id':
-                continue
-            setattr(resident, key, value)
-        
-        updated_resident = self.resident_repository.update(resident.id, resident)
-        return updated_resident.to_dict() if updated_resident else None
+        manager = Manager(resident_id=resident_id)
+        manager = self.manager_repository.create(manager)
+        return manager.to_dict() if manager else None
 
-    def delete(self, manager_id: int) -> dict:
-        manager = self.manager_repository.get(manager_id)
+    def finish_management(self, resident_id: int) -> dict | None:
+        manager = self.manager_repository.get_by_resident_id(resident_id)
         if not manager:
-            return {'success': False, 'message': 'Manager not found'}
-        
-        is_deleted = self.manager_repository.delete(manager_id)
-        if not is_deleted:
-            return {'success': False, 'message': 'Could not delete the manager'}
-        
-        return {'success': True, 'message': 'Manager deleted successfully'}
-
- 
+            return None
+        manager = self.manager_repository.finish_management(manager)
+        return manager.to_dict() if manager else None

@@ -12,15 +12,13 @@ class ManagerRepository:
         db.session.commit()
         return manager
 
-    def update(self, manager_id: int, data: Manager) -> Manager | None:
-        manager = db.session.get(Manager, manager_id)
-        data.id = manager_id
-        manager = data
+    def finish_management(self, manager: Manager) -> Manager | None:
+        manager.final_date = db.func.current_timestamp()
         db.session.commit()
         return manager
 
     def delete(self, manager_id: int) -> bool:
-        manager = db.session.get(Manager, manager_id)
+        manager = self.get(manager_id)
         if not manager:
             return False
         db.session.delete(manager)
