@@ -8,7 +8,6 @@ class TokenService:
     def generate_token(resident: Resident) -> str:
         payload = {
             'id': resident.id,
-            'cpf': resident.cpf,
             'exp': datetime.now(timezone.utc) + timedelta(hours=8)
         }
         token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')

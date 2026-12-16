@@ -10,7 +10,6 @@ service = ResidentService(ResidentRepository(), DemandRepository())
 
 resident_request_model = resident_ns.model('ResidentRequest', {
     'full_name': fields.String(required=True, description='Nome completo'),
-    'cpf': fields.String(required=True, description='CPF'),
     'phone': fields.String(required=True, description='Telefone'),
     'address_id': fields.Integer(required=True, description='O identificador do endereço do morador'),
 })
@@ -26,7 +25,6 @@ resident_address_model = resident_ns.model('ResidentAddress', {
 resident_response_model = resident_ns.model('ResidentResponse', {
     'id': fields.Integer(readonly=True),
     'full_name': fields.String,
-    'cpf': fields.String,
     'phone': fields.String,
     'address': fields.Nested(resident_address_model),
 })
@@ -40,14 +38,14 @@ message_model = resident_ns.model('Message', {
 })
 
 
-@resident_ns.route('/<cpf>')
-@resident_ns.param('cpf', 'CPF do morador (somente números)')
+@resident_ns.route('/<int:id>')
+@resident_ns.param('id', 'ID do morador')
 class ResidentGet(Resource):
     @resident_ns.marshal_with(resident_response_model, code=200)
     @resident_ns.response(404, 'Morador não encontrado', error_model)
-    def get(self, cpf: str):
-        """Busca um morador pelo CPF"""
-        resident = service.get_by_cpf(cpf)
+    def get(self, id: int):
+        """Busca um morador pelo ID"""
+        resident = service.get(id)
         if not resident:
             resident_ns.abort(404, 'Resident not found')
         return resident

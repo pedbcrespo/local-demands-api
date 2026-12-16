@@ -8,10 +8,6 @@ class ResidentRepository:
         resident = db.session.get(Resident, resident_id)
         return resident
 
-    def get_by_cpf(self, cpf: str) -> Resident | None:
-        resident = Resident.query.filter_by(cpf=cpf).first()
-        return resident
-
     def get_by_address_id(self, address_id: int) -> list[Resident]:
         residents = Resident.query.filter_by(address_id=address_id).all()
         return residents

@@ -8,7 +8,6 @@ BASE_URL = "/local-demands"
 BASE_URL_DEMANDS = f"{BASE_URL}/demands"
 
 def test_create_demand(client, app):
-    TEST_CPF = "12345678910"
     TEST_RESIDENT_ID = 1
     with app.app_context():
         address = Address(
@@ -23,7 +22,6 @@ def test_create_demand(client, app):
 
         resident = Resident(
             full_name="Fulano de Teste",
-            cpf=TEST_CPF,
             phone="22999999999",
             address_id=1
         )
@@ -56,7 +54,6 @@ def test_list_demands(client, app):
 
         resident = Resident(
             full_name="Fulano de Teste",
-            cpf='12345678910',
             phone="22999999999",
             address_id=1
         )
@@ -94,7 +91,6 @@ def test_finish_demand(client, app):
 
         resident = Resident(
             full_name="Fulano de Teste",
-            cpf='12345678910',
             phone="22999999999",
             address_id=1
         )
@@ -133,7 +129,6 @@ def test_finish_demand_finished(client, app):
 
         resident = Resident(
             full_name="Fulano de Teste",
-            cpf='12345678910',
             phone="22999999999",
             address_id=1
         )
@@ -172,7 +167,6 @@ def test_delete_demand(client, app):
 
         resident = Resident(
             full_name="Fulano de Teste",
-            cpf='12345678910',
             phone="22999999999",
             address_id=1
         )
@@ -210,7 +204,6 @@ def test_delete_finished_demand(client, app):
 
         resident = Resident(
             full_name="Fulano de Teste",
-            cpf='12345678910',
             phone="22999999999",
             address_id=1
         )
