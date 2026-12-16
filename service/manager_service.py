@@ -1,5 +1,6 @@
 from model.request.resident_request import ResidentRequest
 from repository.resident_repository import ResidentRepository
+from repository.manager_repository import ManagerRepository
 from model.resident import Resident
 from model.manager import Manager
 from service.token_service import TokenService
