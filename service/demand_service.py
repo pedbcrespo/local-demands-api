@@ -1,5 +1,5 @@
-from model.request.address_request import AddressRequest
 from model.request.demand_request import DemandRequest
+from model.request.finish_demand_request import FinishDemandRequest
 from repository.demand_repository import DemandRepository
 from repository.address_repository import AddressRepository
 from repository.resident_repository import ResidentRepository
@@ -15,7 +15,6 @@ class DemandService:
         self.resident_repository = resident_repository
         self.association_repository = association_repository
         self.manager_repository = manager_repository
-
 
     def get_all(self) -> list[dict]:
         demands = self.demand_repository.get_all()
@@ -46,16 +45,16 @@ class DemandService:
         saved_demand = self.demand_repository.create(demand)
         return saved_demand.to_dict() if saved_demand else None
 
-    def finish(self, demand_id: int) -> dict | None:
-        demand = self.demand_repository.get(demand_id)
-        if demand is None:
+    def finish(self, finish_data: FinishDemandRequest) -> dict | None:
+        if not self.__verify_is_manager_of_demand(finish_data) or not self.__verify_existing_demand(finish_data):
             return None
+        demand = self.demand_repository.get(finish_data.demand_id)
         if demand.status == Status.FINISHED:
             finished_response = Demand(None, None, None, None, None)
             finished_response.status = Status.FINISHED
             finished_response.created_at = None
             return finished_response
-        isFinished = self.demand_repository.finish(demand_id)
+        isFinished = self.demand_repository.finish(finish_data.demand_id)
         return demand.to_dict() if isFinished else None
 
     def delete(self, demand_id: int) -> dict | None:
@@ -64,6 +63,14 @@ class DemandService:
             return {'success': False, 'message': 'Demand not found or already finished.'}
         self.demand_repository.delete(demand_id)
         return {'success': True, 'message': 'Demand deleted successfully.'}
+
+    def __verify_is_manager_of_demand(self, finish_data: FinishDemandRequest) -> bool:
+        existing_manager = self.manager_repository.get(finish_data.manager_id)
+        return existing_manager is not None
+
+    def __verify_existing_demand(self, finish_data: FinishDemandRequest) -> bool:
+        existing_demand = self.demand_repository.get(finish_data.demand_id)
+        return existing_demand is not None
 
     def __verify_existing_resident_and_address(self, resident_id: int, address_id: int) -> bool:
         existing_resident = self.resident_repository.get(resident_id)
