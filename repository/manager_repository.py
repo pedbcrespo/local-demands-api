@@ -7,6 +7,10 @@ class ManagerRepository:
         manager = db.session.get(Manager, manager_id)
         return manager
 
+    def get_by_association_id(self, association_id: int) -> Manager | None:
+        manager = db.session.query(Manager).filter_by(association_id=association_id).first()
+        return manager
+    
     def create(self, manager: Manager) -> Manager | None:
         db.session.add(manager)
         db.session.commit()

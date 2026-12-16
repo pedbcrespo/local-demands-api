@@ -1,3 +1,5 @@
 from .address_repository import AddressRepository
 from .demand_repository import DemandRepository
 from .resident_repository import ResidentRepository
+from .association_repository import AssociationRepository
+from .manager_repository import ManagerRepository

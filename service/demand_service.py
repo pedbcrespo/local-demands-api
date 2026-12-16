@@ -3,22 +3,35 @@ from model.request.demand_request import DemandRequest
 from repository.demand_repository import DemandRepository
 from repository.address_repository import AddressRepository
 from repository.resident_repository import ResidentRepository
+from repository.association_repository import AssociationRepository
+from repository.manager_repository import ManagerRepository
 from model.demand import Demand
 from model.enums import DemandType, Status
 
 class DemandService:
-    def __init__(self, demand_repository: DemandRepository, address_repository: AddressRepository, resident_repository: ResidentRepository) -> None:
+    def __init__(self, demand_repository: DemandRepository, address_repository: AddressRepository, resident_repository: ResidentRepository, association_repository: AssociationRepository, manager_repository: ManagerRepository) -> None:
         self.demand_repository = demand_repository
         self.address_repository = address_repository
         self.resident_repository = resident_repository
+        self.association_repository = association_repository
+        self.manager_repository = manager_repository
 
 
     def get_all(self) -> list[dict]:
         demands = self.demand_repository.get_all()
         return [demand.to_dict() for demand in demands]
 
-    def get_all_demand_types(self) -> list[str]:
-        return [demant_type.value for demant_type in DemandType]
+    def get_by_district(self, district:str) -> list[dict]:
+        demands = self.demand_repository.get_by_district(district)
+        return [demand.to_dict() for demand in demands]
+
+    def get_by_association(self, association_id:int) -> list[dict]:
+        manager = self.manager_repository.get_by_association_id(association_id)
+        if not manager:
+            return []
+        district = manager.resident.address.district
+        demands = self.get_by_district(district)
+        return [demand.to_dict() for demand in demands]
 
     def create(self, demand_data: DemandRequest) -> dict | None:
         if not self.__verify_existing_resident_and_address(demand_data.resident_id, demand_data.address_id):
