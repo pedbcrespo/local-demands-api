@@ -23,6 +23,11 @@ class ManagerService:
         manager = self.manager_repository.create(manager)
         return manager.to_dict() if manager else None
 
+    def get_latest_association_manager(self, association_id: int) -> dict | None:
+        manager_list = self.manager_repository.get_by_association_id(association_id)
+        latest_manager = max(manager_list, key=lambda manager: manager.start_date, default=None)
+        return latest_manager.to_dict() if latest_manager else None
+
     def finish_management(self, resident_id: int) -> dict | None:
         manager = self.manager_repository.get_by_resident_id(resident_id)
         if not manager:

@@ -22,6 +22,22 @@ class ResidentService:
         resident = self.resident_repository.create(resident)
         return resident.to_dict()
 
+    def set_association(self, resident_id: int, association_id: int) -> dict | None:
+        resident = self.resident_repository.get(resident_id)
+        if not resident:
+            return None
+        resident.association_id = association_id
+        updated_resident = self.resident_repository.update(resident_id, resident)
+        return updated_resident.to_dict() if updated_resident else None
+
+    def remove_association(self, resident_id: int) -> dict | None:
+        resident = self.resident_repository.get(resident_id)
+        if not resident:
+            return None
+        resident.association_id = None
+        updated_resident = self.resident_repository.update(resident_id, resident)
+        return updated_resident.to_dict() if updated_resident else None
+
     def update(self, resident_id: int, data: ResidentRequest) -> dict | None:
         resident = self.resident_repository.get(resident_id)
         if not resident:
