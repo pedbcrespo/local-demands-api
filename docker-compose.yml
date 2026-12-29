@@ -1,0 +1,47 @@
+services:
+  api:
+    build: .
+    ports:
+      - "${API_PORT:-5000}:5000"
+    environment:
+      DEMANDS_STORAGE: mongodb
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-localdemands}:${POSTGRES_PASSWORD:-localdevpassword}@postgres:5432/${POSTGRES_DB:-localdemands}"
+      MONGO_URI: "mongodb://${MONGO_INITDB_ROOT_USERNAME:-localdemands}:${MONGO_INITDB_ROOT_PASSWORD:-localdevpassword}@mongo:27017/?authSource=admin"
+      MONGO_DB_NAME: "${MONGO_DB_NAME:-local_demands}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-localdemands}"
+      POSTGRES_USER: "${POSTGRES_USER:-localdemands}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-localdevpassword}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-localdemands} -d ${POSTGRES_DB:-localdemands}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "${MONGO_INITDB_ROOT_USERNAME:-localdemands}"
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_INITDB_ROOT_PASSWORD:-localdevpassword}"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  mongo_data:

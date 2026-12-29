@@ -1,3 +1,5 @@
+import os
+
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect, text
 
@@ -5,8 +7,25 @@ db = SQLAlchemy()
 
 
 def init_db(app):
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    # Docker supplies PostgreSQL through DATABASE_URL. Keep SQLite as a
+    # convenient fallback and respect database settings supplied by tests.
+    database_uri = (
+        app.config.get('DATABASE_URL')
+        or os.getenv('DATABASE_URL')
+        or 'sqlite:///database.db'
+    )
+    if database_uri.startswith(('postgres://', 'postgresql://')):
+        database_uri = database_uri.replace(
+            'postgres://', 'postgresql+psycopg://', 1
+        ).replace('postgresql://', 'postgresql+psycopg://', 1)
+
+    app.config.setdefault('SQLALCHEMY_DATABASE_URI', database_uri)
+    configured_uri = app.config['SQLALCHEMY_DATABASE_URI']
+    if configured_uri.startswith(('postgres://', 'postgresql://')):
+        app.config['SQLALCHEMY_DATABASE_URI'] = configured_uri.replace(
+            'postgres://', 'postgresql+psycopg://', 1
+        ).replace('postgresql://', 'postgresql+psycopg://', 1)
+    app.config.setdefault('SQLALCHEMY_TRACK_MODIFICATIONS', False)
     db.init_app(app)
 
     with app.app_context():

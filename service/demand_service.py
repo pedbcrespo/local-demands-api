@@ -55,7 +55,10 @@ class DemandService:
             finished_response.created_at = None
             return finished_response
         isFinished = self.demand_repository.finish(finish_data.demand_id)
-        return demand.to_dict() if isFinished else None
+        if not isFinished:
+            return None
+        finished_demand = self.demand_repository.get(finish_data.demand_id)
+        return finished_demand.to_dict() if finished_demand else None
 
     def delete(self, demand_id: int) -> dict | None:
         demand = self.demand_repository.get(demand_id)

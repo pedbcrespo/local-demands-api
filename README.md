@@ -37,7 +37,7 @@ Os moradores podem postar demandas em endereços distintos ao da onde moram.
 	python app.py
 	```
 
-Após rodar o projeto, ao acessar ```http://127.0.0.1:5000``` um redirect envia para a pagina do Swagger
+Após rodar o projeto, ao acessar ```http://127.0.0.1:5000``` um redirect envia para a pagina do Swagger. Ao executar a API diretamente, as demandas são gravadas em `instance/demands.json`. Endereços e moradores usam o banco configurado em `DATABASE_URL`; sem essa variável, a API usa SQLite local.
 
 ## Como rodar com Docker
 
@@ -50,8 +50,7 @@ Após rodar o projeto, ao acessar ```http://127.0.0.1:5000``` um redirect envia 
 Na raiz do projeto, execute:
 
 ```bash
-docker build -t local-demands-api .
-docker run --name local-demands-api -p 5000:5000 -v local-demands-data:/app/instance local-demands-api
+docker compose up --build
 ```
 
 Depois, acesse:
@@ -59,24 +58,13 @@ Depois, acesse:
 * API: `http://localhost:5000`
 * Swagger: `http://localhost:5000/local-demands/docs`
 
-O volume `local-demands-data` mantém o banco SQLite entre reinicializações. Para parar o container:
+O Compose define `DEMANDS_STORAGE=mongodb`: as demandas ficam no MongoDB e os dados relacionais de moradores e endereços ficam no PostgreSQL. Os volumes `postgres_data` e `mongo_data` preservam os dados entre reinicializações. Para parar os serviços:
 
 ```bash
-docker stop local-demands-api
+docker compose down
 ```
 
-Para iniciar novamente:
-
-```bash
-docker start local-demands-api
-```
-
-Se precisar recriar o container, use o mesmo volume:
-
-```bash
-docker rm local-demands-api
-docker run --name local-demands-api -p 5000:5000 -v local-demands-data:/app/instance local-demands-api
-```
+As credenciais padrão do Compose servem para desenvolvimento local. Você pode substituí-las por variáveis de ambiente como `POSTGRES_PASSWORD` e `MONGO_INITDB_ROOT_PASSWORD`.
 
 ## Organização do projeto
 A API esta organizada num modelo semelhante ao utilizado em projetos Spring Boot, ou seja, as implementações estao separadas por pastas sendo elas:

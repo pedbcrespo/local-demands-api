@@ -1,56 +1,53 @@
-from config.db_config import db
-from model.demand import Demand
+from flask import current_app
+
 from model.address import Address
-from model.enums.status import Status
+from repository.demand_stores.json_store import JsonDemandStore
+from repository.demand_stores.mongo_store import MongoDemandStore
+from repository.demand_stores.sqlalchemy_store import SqlAlchemyDemandStore
+
 
 class DemandRepository:
-    def get_all(self) -> list[Demand]:
-        return [d for d in Demand.query.all()]    
+    """Select the configured persistence adapter for demand operations."""
 
-    def get(self, demand_id: int) -> Demand:
-        return Demand.query.filter_by(id=demand_id).first()
+    def _store(self):
+        storage = current_app.config.get('DEMANDS_STORAGE', 'json')
+        if storage == 'json':
+            return JsonDemandStore()
+        if storage == 'mongodb':
+            return MongoDemandStore()
+        if storage == 'sqlalchemy':
+            return SqlAlchemyDemandStore()
+        raise RuntimeError(f'Unsupported demand storage: {storage}')
 
-    def get_by_resident_id(self, resident_id: int) -> list[Demand]:
-        return [d for d in Demand.query.filter_by(resident_id=resident_id).all()]
+    def get_all(self) -> list:
+        return self._store().get_all()
 
-    def get_by_address_id(self, address_id: int) -> list[Demand]:
-        return [d for d in Demand.query.filter_by(address_id=address_id).all()]
+    def get(self, demand_id: int):
+        return self._store().get(demand_id)
 
-    def create(self, demand: Demand) -> Demand:
-        existing_demand = Demand.query.filter_by(
-            resident_id=demand.resident_id,
-            address_id=demand.address_id,
-            description=demand.description
-        ).first()
-        if existing_demand:
-            return existing_demand
-        db.session.add(demand)
-        db.session.commit()
-        return demand
+    def get_by_resident_id(self, resident_id: int) -> list:
+        return self._store().get_by_resident_id(resident_id)
 
-    def update(self, demand_id: int, data: Demand) -> Demand | None:
-        demand = db.session.get(Demand, demand_id)
-        if not demand:
-            return None
-        demand.resident_id = data.resident_id
-        demand.address_id = data.address_id
-        demand.description = data.description
-        demand.status = data.status
-        db.session.commit()
-        return demand
+    def get_by_address_id(self, address_id: int) -> list:
+        return self._store().get_by_address_id(address_id)
+
+    def get_by_district(self, district: str) -> list:
+        address_ids = {
+            address_id
+            for (address_id,) in Address.query.with_entities(Address.id)
+            .filter_by(district=district)
+            .all()
+        }
+        return self._store().get_by_address_ids(address_ids)
+
+    def create(self, demand):
+        return self._store().create(demand)
+
+    def update(self, demand_id: int, data):
+        return self._store().update(demand_id, data)
 
     def finish(self, demand_id: int) -> bool:
-        demand = db.session.get(Demand, demand_id)
-        if not demand:
-            return False
-        demand.status = Status.FINISHED
-        db.session.commit()
-        return True
+        return self._store().finish(demand_id)
 
     def delete(self, demand_id: int) -> bool:
-        demand = db.session.get(Demand, demand_id)
-        if not demand:
-            return False
-        db.session.delete(demand)
-        db.session.commit()
-        return True
+        return self._store().delete(demand_id)

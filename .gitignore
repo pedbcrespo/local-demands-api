@@ -3,3 +3,5 @@ codealike.json
 **/__pycache__/**
 **/.vscode/**
 **/.pytest_cache/**
+/instance/demands.json
+/instance/demands.json.tmp
