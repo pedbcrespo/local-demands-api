@@ -1,5 +1,3 @@
-from pymongo import ReturnDocument
-
 from config.mongo_config import get_mongo_db
 from repository.demand_stores.common import demand_to_record, record_to_demand
 
@@ -48,7 +46,7 @@ class MongoDemandStore:
             {'_id': 'demands'},
             {'$inc': {'sequence': 1}},
             upsert=True,
-            return_document=ReturnDocument.AFTER,
+            return_document=True,
         )
         demand.id = int(counter['sequence'])
         record = demand_to_record(demand)

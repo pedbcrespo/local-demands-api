@@ -4,14 +4,10 @@ from dataclasses import dataclass
 class FinishDemandRequest:
     demand_id: int
     manager_id: int
-    observation: str
-    finish_date: str
 
     @staticmethod
-    def from_dict(data: dict) -> 'FinishDemandRequest':
+    def from_dict(data: dict, demand_id: int) -> 'FinishDemandRequest':
         return FinishDemandRequest(
-            demand_id=data['demand_id'],
+            demand_id=demand_id,
             manager_id=data['manager_id'],
-            observation=data['observation'],
-            finish_date=data['finish_date']
         )

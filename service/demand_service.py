@@ -3,17 +3,15 @@ from model.request.finish_demand_request import FinishDemandRequest
 from repository.demand_repository import DemandRepository
 from repository.address_repository import AddressRepository
 from repository.resident_repository import ResidentRepository
-from repository.association_repository import AssociationRepository
 from repository.manager_repository import ManagerRepository
 from model.demand import Demand
 from model.enums import DemandType, Status
 
 class DemandService:
-    def __init__(self, demand_repository: DemandRepository, address_repository: AddressRepository, resident_repository: ResidentRepository, association_repository: AssociationRepository, manager_repository: ManagerRepository) -> None:
+    def __init__(self, demand_repository: DemandRepository, address_repository: AddressRepository, resident_repository: ResidentRepository, manager_repository: ManagerRepository) -> None:
         self.demand_repository = demand_repository
         self.address_repository = address_repository
         self.resident_repository = resident_repository
-        self.association_repository = association_repository
         self.manager_repository = manager_repository
 
     def get_all(self) -> list[dict]:

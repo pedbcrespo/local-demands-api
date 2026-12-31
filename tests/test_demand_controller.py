@@ -1,5 +1,5 @@
 from config.db_config import db
-from model import Address, Resident, Demand
+from model import Address, Resident, Demand, Manager
 from model.enums import State, DemandType
 from model.enums.status import Status
 from repository.demand_repository import DemandRepository
@@ -98,6 +98,11 @@ def test_finish_demand(client, app):
         db.session.add_all([resident])
         db.session.commit()
 
+        manager = Manager(resident_id=1)
+        db.session.add(manager)
+        db.session.commit()
+        manager_id = manager.id
+
         demand = Demand(
             title="Test Demand",
             description="A description",
@@ -108,7 +113,10 @@ def test_finish_demand(client, app):
         demand.id = TEST_DEMAND_ID
         DemandRepository().create(demand)
 
-    response = client.put(f"{BASE_URL_DEMANDS}/{TEST_DEMAND_ID}/finish")
+    response = client.put(
+        f"{BASE_URL_DEMANDS}/{TEST_DEMAND_ID}/finish",
+        json={'manager_id': manager_id},
+    )
     assert response.status_code == 200
     assert response.json.get('status') == Status.FINISHED.value
 
@@ -135,6 +143,11 @@ def test_finish_demand_finished(client, app):
         db.session.add_all([resident])
         db.session.commit()
 
+        manager = Manager(resident_id=1)
+        db.session.add(manager)
+        db.session.commit()
+        manager_id = manager.id
+
         demand = Demand(
             title="Test Demand",
             description="A description",
@@ -146,7 +159,10 @@ def test_finish_demand_finished(client, app):
         demand.status = Status.FINISHED
         DemandRepository().create(demand)
 
-    response = client.put(f"{BASE_URL_DEMANDS}/{TEST_DEMAND_ID}/finish")
+    response = client.put(
+        f"{BASE_URL_DEMANDS}/{TEST_DEMAND_ID}/finish",
+        json={'manager_id': manager_id},
+    )
     assert response.status_code == 200
     assert response.json['id'] == TEST_DEMAND_ID
 

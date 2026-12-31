@@ -1,13 +1,11 @@
 from config.db_config import db
 from model.address import Address
+from repository.base_repository import BaseRepository
 
-class AddressRepository:
-    def get_all(self) -> list[Address]:
-        return Address.query.all()
 
-    def get(self, address_id: int) -> Address | None:
-        address = db.session.get(Address, address_id)
-        return address
+class AddressRepository(BaseRepository):
+    def __init__(self):
+        super().__init__(Address)
 
     def get_by_address(self, address: Address) -> list[Address]:
         if not address:
@@ -29,26 +27,3 @@ class AddressRepository:
             return []
         
         return [address for address in Address.query.filter(db.and_(*filters)).distinct().all()]
-
-    def create(self, address: Address) -> Address | None:
-        db.session.add(address)
-        db.session.commit()
-        return address
-
-    def update(self, address_id: int, data: Address) -> Address | None:
-        address = db.session.get(Address, address_id)
-        if not address:
-            return None
-        address.street = data.get('street', address.street)
-        address.city   = data.get('city', address.city)
-        address.state  = data.get('state', address.state)
-        db.session.commit()
-        return address
-
-    def delete(self, address_id: int) -> bool:
-        address = db.session.get(Address, address_id)
-        if not address:
-            return False
-        db.session.delete(address)
-        db.session.commit()
-        return True

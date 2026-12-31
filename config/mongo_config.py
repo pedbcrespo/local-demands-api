@@ -1,9 +1,12 @@
+from __future__ import annotations
+
 import os
+from typing import TYPE_CHECKING
 
 from flask import current_app
-from pymongo import MongoClient
-from pymongo.database import Database
-from pymongo.errors import PyMongoError
+
+if TYPE_CHECKING:
+    from pymongo.database import Database
 
 
 def init_mongo(app):
@@ -12,6 +15,9 @@ def init_mongo(app):
         app.extensions['mongo_client'] = None
         app.extensions['mongo_db'] = None
         return None
+
+    from pymongo import MongoClient
+    from pymongo.errors import PyMongoError
 
     mongo_uri = app.config.get('MONGO_URI') or os.getenv('MONGO_URI')
     if not mongo_uri:

@@ -1,3 +1,4 @@
+from .base_repository import BaseRepository
 from .address_repository import AddressRepository
 from .demand_repository import DemandRepository
 from .resident_repository import ResidentRepository
