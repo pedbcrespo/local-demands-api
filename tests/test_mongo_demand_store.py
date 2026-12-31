@@ -100,6 +100,7 @@ def test_demand_repository_uses_mongodb_backend_when_selected(app, monkeypatch):
             full_name='Morador de teste',
             phone='21999999999',
             address_id=address.id,
+            password='fixture-password',
         )
         db_session.add(resident)
         db_session.commit()

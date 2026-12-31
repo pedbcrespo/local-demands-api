@@ -2,6 +2,7 @@ from config.db_config import db
 from model import Address, Resident, Demand
 from model.enums import State 
 from repository.demand_repository import DemandRepository
+from repository.resident_repository import ResidentRepository
 
 BASE_URL = "/local-demands/residents"
 
@@ -20,13 +21,18 @@ def test_create_resident(client, app):
     resident_request = {
             "full_name": "Fulano de Teste Testado",
             "phone": "22998765432",
-            "address_id": 1
+            "address_id": 1,
+            "password": "test-password-123"
         }
     
     response = client.post(f"{BASE_URL}/register", json=resident_request)
     assert response.status_code == 200
     assert response.json["full_name"] == "Fulano de Teste Testado"
-    assert "cpf" not in response.json
+    assert "password" not in response.json
+    with app.app_context():
+        stored_resident = ResidentRepository().get(1)
+        assert stored_resident.password != resident_request['password']
+        assert stored_resident.check_password(resident_request['password'])
 
 def test_get_resident(client, app):
     TEST_RESIDENT_ID = 1
@@ -44,7 +50,8 @@ def test_get_resident(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = TEST_RESIDENT_ID
         db.session.add_all([resident])
@@ -53,7 +60,7 @@ def test_get_resident(client, app):
         response = client.get(f"{BASE_URL}/{TEST_RESIDENT_ID}")
         assert response.status_code == 200
         assert 'id' in response.json
-        assert 'cpf' not in response.json
+        assert 'password' not in response.json
 
 def test_update_resident(client, app):
     TEST_RESIDENT_ID = 1
@@ -71,7 +78,8 @@ def test_update_resident(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = TEST_RESIDENT_ID
         db.session.add_all([resident])
@@ -82,13 +90,17 @@ def test_update_resident(client, app):
     request = {
         'full_name':"Fulano de Teste",
         'phone':PHONE_TEST,
-        'address_id':1
+        'address_id':1,
+        'password': 'new-test-password-123'
     }
 
     response = client.put(f"{BASE_URL}/update/{TEST_RESIDENT_ID}", json=request)
 
     assert response.status_code == 200
     assert response.json.get('phone') is not None and response.json.get('phone') == PHONE_TEST
+    with app.app_context():
+        stored_resident = ResidentRepository().get(TEST_RESIDENT_ID)
+        assert stored_resident.check_password('new-test-password-123')
 
 def test_delete_resident(client, app):
     TEST_RESIDENT_ID = 1
@@ -106,7 +118,8 @@ def test_delete_resident(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = TEST_RESIDENT_ID
         db.session.add_all([resident])
@@ -134,7 +147,8 @@ def test_delete_resident_with_existing_demands(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=ADDRESS_ID
+            address_id=ADDRESS_ID,
+            password="fixture-password",
         )
         resident.id = TEST_RESIDENT_ID
         db.session.add_all([resident])

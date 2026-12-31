@@ -17,7 +17,8 @@ class ResidentService:
         resident = Resident(
             full_name=resident_data.full_name,
             phone=resident_data.phone,
-            address_id=resident_data.address_id
+            address_id=resident_data.address_id,
+            password=resident_data.password
         )
         resident = self.resident_repository.create(resident)
         return resident.to_dict()
@@ -42,10 +43,11 @@ class ResidentService:
         resident = self.resident_repository.get(resident_id)
         if not resident:
             return None
-        for key, value in vars(data).items():
-            if key == 'id':
-                continue
-            setattr(resident, key, value)
+        resident.full_name = data.full_name
+        resident.phone = data.phone
+        resident.address_id = data.address_id
+        if data.password:
+            resident.set_password(data.password)
         updated_resident = self.resident_repository.update(resident_id, resident)
         return updated_resident.to_dict() if updated_resident else None
 

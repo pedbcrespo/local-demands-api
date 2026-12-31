@@ -12,6 +12,14 @@ resident_request_model = resident_ns.model('ResidentRequest', {
     'full_name': fields.String(required=True, description='Nome completo'),
     'phone': fields.String(required=True, description='Telefone'),
     'address_id': fields.Integer(required=True, description='O identificador do endereço do morador'),
+    'password': fields.String(required=True, description='Senha do morador', min_length=8),
+})
+
+resident_update_request_model = resident_ns.model('ResidentUpdateRequest', {
+    'full_name': fields.String(required=True, description='Nome completo'),
+    'phone': fields.String(required=True, description='Telefone'),
+    'address_id': fields.Integer(required=True, description='O identificador do endereço do morador'),
+    'password': fields.String(required=False, description='Nova senha (opcional)', min_length=8),
 })
 
 resident_address_model = resident_ns.model('ResidentAddress', {
@@ -69,7 +77,7 @@ class ResidentCreate(Resource):
 @resident_ns.route('/update/<int:id>')
 @resident_ns.param('id', 'ID do morador a ser atualizado')
 class ResidentUpdate(Resource):
-    @resident_ns.expect(resident_request_model, validate=True)
+    @resident_ns.expect(resident_update_request_model, validate=True)
     @resident_ns.marshal_with(resident_response_model, code=200)
     @resident_ns.response(400, 'Erro ao atualizar morador', error_model)
     def put(self, id: int):

@@ -60,7 +60,8 @@ def test_delete_address_correlated(client, app):
             res = Resident(
                 full_name="John Doe",
                 phone="1234567890",
-                address_id=add1.id
+                address_id=add1.id,
+                password="fixture-password",
             )
             res.id = 1
             db.session.add_all([res])  

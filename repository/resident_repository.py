@@ -10,3 +10,6 @@ class ResidentRepository(BaseRepository):
         residents = Resident.query.filter_by(address_id=address_id).all()
         return residents
 
+    def get_by_phone(self, phone: str) -> Resident | None:
+        return self.model.query.filter_by(phone=phone).first()
+

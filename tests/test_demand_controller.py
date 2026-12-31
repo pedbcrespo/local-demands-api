@@ -24,7 +24,8 @@ def test_create_demand(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = TEST_RESIDENT_ID
         db.session.add_all([resident])
@@ -56,7 +57,8 @@ def test_list_demands(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = 1
         db.session.add_all([resident])
@@ -92,7 +94,8 @@ def test_finish_demand(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = 1
         db.session.add_all([resident])
@@ -137,7 +140,8 @@ def test_finish_demand_finished(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = 1
         db.session.add_all([resident])
@@ -182,7 +186,8 @@ def test_delete_demand(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = 1
         db.session.add_all([resident])
@@ -218,7 +223,8 @@ def test_delete_finished_demand(client, app):
         resident = Resident(
             full_name="Fulano de Teste",
             phone="22999999999",
-            address_id=1
+            address_id=1,
+            password="fixture-password",
         )
         resident.id = 1
         db.session.add_all([resident])
