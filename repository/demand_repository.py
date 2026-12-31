@@ -3,7 +3,6 @@ from flask import current_app
 from model.address import Address
 from repository.demand_stores.json_store import JsonDemandStore
 from repository.demand_stores.mongo_store import MongoDemandStore
-from repository.demand_stores.sqlalchemy_store import SqlAlchemyDemandStore
 
 
 class DemandRepository:
@@ -15,8 +14,6 @@ class DemandRepository:
             return JsonDemandStore()
         if storage == 'mongodb':
             return MongoDemandStore()
-        if storage == 'sqlalchemy':
-            return SqlAlchemyDemandStore()
         raise RuntimeError(f'Unsupported demand storage: {storage}')
 
     def get_all(self) -> list:

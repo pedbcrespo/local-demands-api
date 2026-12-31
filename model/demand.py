@@ -1,29 +1,34 @@
-from config.db_config import db 
-from model.enums import Status, DemandType
-import datetime
+from __future__ import annotations
 
-class Demand(db.Model):
-    __tablename__ = 'demand'
-    id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(255), nullable=False)
-    description = db.Column(db.String(255), nullable=False)
-    address_id = db.Column(db.Integer, db.ForeignKey('address.id'), nullable=False)
-    resident_id = db.Column(db.Integer, db.ForeignKey('resident.id'), nullable=False)
-    status = db.Column(db.Enum(Status), default=Status.PENDING, nullable=False)
-    type = db.Column(db.Enum(DemandType), nullable=False)
-    created_at = db.Column(db.DateTime, nullable=False)
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import TYPE_CHECKING
 
-    address = db.relationship('Address', lazy='joined')
-    resident = db.relationship('Resident', lazy='joined')
+from model.enums import DemandType, Status
 
-    def __init__(self, title: str, description: str, address_id: int, resident_id: int, type: DemandType) -> None:
-        self.title = title
-        self.description = description
-        self.address_id = address_id
-        self.resident_id = resident_id
-        self.type = type
-        self.status = Status('PENDING')
-        self.created_at = datetime.datetime.now()
+if TYPE_CHECKING:
+    from model.address import Address
+    from model.resident import Resident
+
+
+@dataclass
+class Demand:
+    """Demand data shared by the JSON and MongoDB persistence adapters."""
+
+    title: str
+    description: str
+    address_id: int
+    resident_id: int
+    type: DemandType
+    id: int | None = None
+    status: Status = Status.PENDING
+    created_at: datetime = field(default_factory=datetime.now)
+    address: Address | None = field(default=None, repr=False, compare=False)
+    resident: Resident | None = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        self.type = DemandType(self.type)
+        self.status = Status(self.status)
 
     def to_dict(self):
         return {

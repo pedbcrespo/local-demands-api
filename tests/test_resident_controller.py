@@ -1,6 +1,7 @@
 from config.db_config import db
 from model import Address, Resident, Demand
 from model.enums import State 
+from repository.demand_repository import DemandRepository
 
 BASE_URL = "/local-demands/residents"
 
@@ -146,8 +147,7 @@ def test_delete_resident_with_existing_demands(client, app):
             address_id=ADDRESS_ID,
             type="EMERGENCY"
         )
-        db.session.add_all([demand])
-        db.session.commit()
+        DemandRepository().create(demand)
 
     response = client.delete(f"{BASE_URL}/delete/{TEST_RESIDENT_ID}")
 

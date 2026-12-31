@@ -15,10 +15,13 @@ class JsonDemandStore:
 
     @property
     def path(self) -> str:
-        return os.path.join(current_app.instance_path, 'demands.json')
+        return current_app.config.get(
+            'DEMANDS_JSON_PATH',
+            os.path.join(current_app.instance_path, 'demands.json'),
+        )
 
     def _read(self) -> list[dict]:
-        os.makedirs(current_app.instance_path, exist_ok=True)
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
         if not os.path.exists(self.path):
             return []
         with open(self.path, 'r', encoding='utf-8') as file:
@@ -28,7 +31,7 @@ class JsonDemandStore:
         return data
 
     def _write(self, records: list[dict]) -> None:
-        os.makedirs(current_app.instance_path, exist_ok=True)
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
         temp_path = f'{self.path}.tmp'
         with open(temp_path, 'w', encoding='utf-8') as file:
             json.dump(records, file, ensure_ascii=False, indent=2)
@@ -73,7 +76,7 @@ class JsonDemandStore:
             demand.id = max((item['id'] for item in records), default=0) + 1
             records.append(demand_to_record(demand))
             self._write(records)
-            return demand
+            return record_to_demand(records[-1])
 
     def update(self, demand_id: int, data):
         with _file_lock:

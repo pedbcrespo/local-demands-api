@@ -2,6 +2,7 @@ from config.db_config import db
 from model import Address, Resident, Demand
 from model.enums import State, DemandType
 from model.enums.status import Status
+from repository.demand_repository import DemandRepository
 
 
 BASE_URL = "/local-demands"
@@ -69,8 +70,7 @@ def test_list_demands(client, app):
             type=DemandType.STRUCTURAL.value
         )
         demand.id = 1
-        db.session.add_all([demand])
-        db.session.commit()
+        DemandRepository().create(demand)
 
     response = client.get(f"{BASE_URL_DEMANDS}")
     assert response.status_code == 200
@@ -106,8 +106,7 @@ def test_finish_demand(client, app):
             type=DemandType.STRUCTURAL.value
         )
         demand.id = TEST_DEMAND_ID
-        db.session.add_all([demand])
-        db.session.commit()
+        DemandRepository().create(demand)
 
     response = client.put(f"{BASE_URL_DEMANDS}/{TEST_DEMAND_ID}/finish")
     assert response.status_code == 200
@@ -145,12 +144,11 @@ def test_finish_demand_finished(client, app):
         )
         demand.id = TEST_DEMAND_ID
         demand.status = Status.FINISHED
-        db.session.add_all([demand])
-        db.session.commit()
+        DemandRepository().create(demand)
 
     response = client.put(f"{BASE_URL_DEMANDS}/{TEST_DEMAND_ID}/finish")
     assert response.status_code == 200
-    assert response.json['id'] == None 
+    assert response.json['id'] == TEST_DEMAND_ID
 
 def test_delete_demand(client, app):
     TEST_DEMAND_ID = 1
@@ -182,8 +180,7 @@ def test_delete_demand(client, app):
             type=DemandType.STRUCTURAL.value
         )
         demand.id = TEST_DEMAND_ID
-        db.session.add_all([demand])
-        db.session.commit()
+        DemandRepository().create(demand)
 
     response = client.delete(f"{BASE_URL_DEMANDS}/{TEST_DEMAND_ID}/delete")
     assert response.status_code == 200
@@ -220,8 +217,7 @@ def test_delete_finished_demand(client, app):
         )
         demand.id = TEST_DEMAND_ID
         demand.status = Status.FINISHED
-        db.session.add_all([demand])
-        db.session.commit()
+        DemandRepository().create(demand)
 
     response = client.delete(f"{BASE_URL_DEMANDS}/{TEST_DEMAND_ID}/delete")
     print(response.json)

@@ -13,15 +13,10 @@ def create_app(config_override=None):
     if config_override:
         app.config.update(config_override)
 
-    if 'DEMANDS_STORAGE' not in app.config:
-        # Existing controller tests seed Demand through SQLAlchemy directly.
-        # Application runs default to the JSON store unless Docker selects Mongo.
-        app.config['DEMANDS_STORAGE'] = (
-            'sqlalchemy' if app.testing else os.getenv('DEMANDS_STORAGE', 'json')
-        )
+    app.config.setdefault('DEMANDS_STORAGE', os.getenv('DEMANDS_STORAGE', 'json'))
 
-    if app.config['DEMANDS_STORAGE'] not in {'json', 'mongodb', 'sqlalchemy'}:
-        raise ValueError('DEMANDS_STORAGE must be json, mongodb, or sqlalchemy.')
+    if app.config['DEMANDS_STORAGE'] not in {'json', 'mongodb'}:
+        raise ValueError('DEMANDS_STORAGE must be json or mongodb.')
 
     CORS(app)
 

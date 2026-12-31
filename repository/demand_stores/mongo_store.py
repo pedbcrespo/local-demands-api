@@ -54,7 +54,7 @@ class MongoDemandStore:
         record = demand_to_record(demand)
         record['_id'] = demand.id
         self.collection.insert_one(record)
-        return demand
+        return self.get(demand.id)
 
     def update(self, demand_id: int, data):
         record = demand_to_record(data)

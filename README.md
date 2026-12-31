@@ -75,6 +75,8 @@ A API esta organizada num modelo semelhante ao utilizado em projetos Spring Boot
 *	`controller` => pasta onde ficam organizadas e disponibilizadas os endpoints para acesso dos processos desenvolvidos.
 
 ## Modelagem das entidades:
+O diagrama abaixo representa as relações lógicas. `Address` e `Resident` são armazenados no banco relacional; `Demand` é um documento no MongoDB ou um registro em `instance/demands.json` no modo local. Os campos `address_id` e `resident_id` do documento referenciam os registros relacionais e são validados pela API.
+
 ```mermaid
 erDiagram
 	ADDRESS ||--o{ RESIDENT : possui

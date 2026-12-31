@@ -50,10 +50,7 @@ class DemandService:
             return None
         demand = self.demand_repository.get(finish_data.demand_id)
         if demand.status == Status.FINISHED:
-            finished_response = Demand(None, None, None, None, None)
-            finished_response.status = Status.FINISHED
-            finished_response.created_at = None
-            return finished_response
+            return demand.to_dict()
         isFinished = self.demand_repository.finish(finish_data.demand_id)
         if not isFinished:
             return None
